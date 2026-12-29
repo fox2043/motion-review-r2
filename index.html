@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<title>审阅空间 · 访问验证</title>
+<title>演示空间 · 访问验证</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
@@ -40,18 +40,18 @@ footer{min-height:72px;border-top:1px solid #abbdd41a}
 </head>
 <body>
 <header>
-<div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="#58ddd1" stroke-width="2" stroke-linejoin="round"><path d="M16 3 30 11 16 19 2 11Z" fill="#58ddd128"/><path d="M2 16 16 24 30 16M2 21 16 29 30 21"/></svg>审阅空间</div>
+<div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="#58ddd1" stroke-width="2" stroke-linejoin="round"><path d="M16 3 30 11 16 19 2 11Z" fill="#58ddd128"/><path d="M2 16 16 24 30 16M2 21 16 29 30 21"/></svg>演示空间</div>
 <div class="right"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#58ddd1" stroke-width="1.5"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3M10 12v3"/></svg>加密访问</div>
 </header>
 <main>
 <section>
-<div class="mono">PRIVATE REVIEW</div>
-<h1 id="heading">打开审阅项目</h1>
+<div class="mono">ASSEMBLY BOARD</div>
+<h1 id="heading">打开演示板</h1>
 <p id="intro">请使用项目方提供的访问密钥或完整邀请链接。</p>
 <form id="gate" autocomplete="off">
 <label for="pass">访问密钥</label>
 <input id="pass" type="password" autocomplete="off" spellcheck="false" required placeholder="粘贴密钥或链接" aria-describedby="message">
-<button type="submit">进入审阅<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12H21M14 5L21 12L14 19"/></svg></button>
+<button type="submit">进入演示板<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12H21M14 5L21 12L14 19"/></svg></button>
 <div id="message" role="alert"></div>
 </form>
 <div id="loading" hidden aria-live="polite">
@@ -86,7 +86,7 @@ footer{min-height:72px;border-top:1px solid #abbdd41a}
 <script>
 (()=>{
 'use strict';
-const M={"v":1,"build":"1357eb7db7d94feb7333","count":6,"bytes":15731740};
+const M={"v":1,"build":"0d5ef17832a5107ace60","count":4,"bytes":12219959};
 const $=id=>document.getElementById(id);
 const cache='review:'+location.pathname;
 let token=new URLSearchParams(location.hash.slice(1)).get('k');
@@ -103,7 +103,7 @@ const original=$('intro').textContent;
 function busy(b) {
   $('gate').hidden=b;
   $('loading').hidden=!b;
-  $('heading').textContent=b?'正在打开项目':'打开审阅项目';
+  $('heading').textContent=b?'正在打开项目':'打开演示板';
   $('intro').textContent=b?'正在浏览器中解密项目文件，请保持页面开启。':original;
   $('message').textContent='';
 }
@@ -159,13 +159,13 @@ async function unlock(input){
       parts[i]=await crypto.subtle.decrypt({name:'AES-GCM',iv:enc.subarray(0,12),additionalData:aad},key,enc.subarray(12));
       if(all.signal.aborted)throw Error('stopped');
       done+=parts[i].byteLength;
-      $('state').textContent='正在载入审阅文件';
+      $('state').textContent='正在加载演示板';
       progress();
     }
     await piece(0);
     async function worker(){while(next<M.count)await piece(next++)}
     await Promise.all(Array.from({length:Math.min(M.count-1,4)},worker));
-    $('state').textContent='正在准备审阅界面';
+    $('state').textContent='正在准备演示画布';
     const compressed=new Blob(parts);
     parts.length=0;
     const text=await new Response(compressed.stream().pipeThrough(new DecompressionStream('gzip'))).text();
