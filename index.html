@@ -1,199 +1,70 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<head><script>if(location.hash.startsWith("#k="))history.replaceState(null,"",location.pathname+location.search)</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="dark">
-<title>演示空间 · 访问验证</title>
-<link rel="icon" href="data:,">
-<style>
-*{box-sizing:border-box}
-html{background:#0b1018;color:#edf4f8;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
-body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:0 6vw;background:radial-gradient(ellipse at 76% 45%,#10283599,transparent 52%)}
-header,footer,.brand{display:flex;align-items:center;justify-content:space-between}
-header{height:90px;border-bottom:1px solid #abbdd41a}
-.brand{gap:12px;letter-spacing:2px;font-size:17px;font-weight:600}
-.right,.minor,footer{font-size:12px;color:#97a9bb;letter-spacing:1px}
-.right,.minor{display:flex;gap:9px;align-items:center}
-.mono{font:12px ui-monospace,Consolas,monospace;letter-spacing:2px;color:#58ddd1}
-main{width:min(100%,1080px);display:grid;grid-template-columns:minmax(340px,410px) 1fr;align-items:center;gap:7vw;margin:22px auto}
-h1{font-size:clamp(34px,3.5vw,47px);letter-spacing:2px;line-height:1.25;font-weight:620;margin:17px 0 14px}
-p{font-size:15px;color:#a2b1c2;line-height:1.75;margin:0 0 38px}
-label{display:block;color:#bac9d7;font-size:14px;margin-bottom:10px}
-input,button{font:inherit;width:100%;height:52px;padding:0 17px;border-radius:9px}
-input{background:#111b27;border:1px solid #334151;color:#ebf6fe;font-size:15px}
-input::placeholder{color:#8394a8}
-input:focus{outline:2px solid #58ddd166;border-color:#58ddd1}
-button{display:flex;align-items:center;gap:10px;justify-content:center;margin:16px 0 0;background:#58ddd1;border:0;color:#0b211e;font-weight:650;cursor:pointer}
-button:hover{background:#79ede1}
-#message{font-size:13px;color:#ffbaa6;min-height:44px;padding-top:10px;line-height:1.55}
-#loading{min-height:172px;padding:18px 0}
-.line{height:5px;background:#233441;border-radius:4px;overflow:hidden;margin:14px 0}
-#bar{background:#58ddd1;height:100%;width:0;transition:width .2s}
-.summary{display:flex;justify-content:space-between;align-items:center;font-size:15px}
-#percent{font:17px ui-monospace,Consolas,monospace;color:#58ddd1}
-.art{width:100%;height:auto}
-footer{min-height:72px;border-top:1px solid #abbdd41a}
-@media(max-width:810px){main{display:block;max-width:440px;align-self:center}.art{display:none}header{height:74px}.right{letter-spacing:0}.mono{font-size:11px}p{margin-bottom:30px}footer{min-height:62px;letter-spacing:0;font-size:11px}footer .mono{display:none}}
-</style>
+<title>光机零件演示板 · 快反镜与卫星</title>
+<link rel="stylesheet" href="style.css?v=3e43a7e2881f">
 </head>
 <body>
 <header>
-<div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="#58ddd1" stroke-width="2" stroke-linejoin="round"><path d="M16 3 30 11 16 19 2 11Z" fill="#58ddd128"/><path d="M2 16 16 24 30 16M2 21 16 29 30 21"/></svg>演示空间</div>
-<div class="right"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#58ddd1" stroke-width="1.5"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3M10 12v3"/></svg>加密访问</div>
+ <div class="brand"><svg viewBox="0 0 38 38"><path d="M19 2 35 11 19 20 3 11Z" fill="#2462ee"/><path d="m3 15 14 8v13L3 28Z" fill="#163eb1"/><path d="m35 15-14 8v13l14-8Z" fill="#579bff"/><path d="m11 11 8-4.5 8 4.5-8 4.5Z" fill="#fff"/></svg>光机零件演示板</div>
+ <span class="divider"></span>
+ <button id="undo" title="撤销  Ctrl Z" data-ic="Undo2"></button><button id="redo" title="重做  Ctrl Shift Z" data-ic="Redo2"></button>
+ <small id="status">本机草稿</small>
+ <div class="push"></div>
+ <div id="motion" class="line"><button id="record" data-ic="CircleDot" title="先记住起始姿态，调整后回放动作">记起点</button><button id="runAction" data-ic="Play" hidden>回放动作</button><select id="pace" hidden title="回放速度"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select><button hidden id="forget" title="清除动作起点" data-ic="X"></button></div>
+ <button id="previous" data-ic="Film" hidden>原片审阅</button><button id="help" data-ic="CircleHelp" title="操作说明"></button>
+ <span class="divider"></span>
+ <button id="load" title="导入 STP、STEP、JPG、PNG、WebP 或 JSON 工程" data-ic="FileInput">导入</button>
+ <button id="save" class="outline" data-ic="Download">导出</button>
+ <button id="present" class="primary" data-ic="Play">演示</button>
 </header>
 <main>
-<section>
-<div class="mono">ASSEMBLY BOARD</div>
-<h1 id="heading">打开演示板</h1>
-<p id="intro">请使用项目方提供的访问密钥或完整邀请链接。</p>
-<form id="gate" autocomplete="off">
-<label for="pass">访问密钥</label>
-<input id="pass" type="password" autocomplete="off" spellcheck="false" required placeholder="粘贴密钥或链接" aria-describedby="message">
-<button type="submit">进入演示板<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12H21M14 5L21 12L14 19"/></svg></button>
-<div id="message" role="alert"></div>
-</form>
-<div id="loading" hidden aria-live="polite">
-<div class="summary"><span id="state">正在验证访问密钥</span><span id="percent">0%</span></div>
-<div class="line"><div id="bar"></div></div>
-<div class="minor" id="size"></div>
-</div>
-</section>
-<svg class="art" aria-hidden="true" viewBox="0 0 560 530" fill="none">
-<defs>
-<radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
-<mask id="gridMask"><rect width="560" height="530" fill="url(#fade)"/></mask>
-<pattern id="grid" width="70" height="40" patternUnits="userSpaceOnUse"><path d="M0 0 70 40M70 0 0 40" stroke="#72a8bd" opacity=".4" stroke-width=".7"/></pattern>
-<linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#58ddd1" stop-opacity=".28"/><stop offset="1" stop-color="#0f2b3e" stop-opacity=".75"/></linearGradient>
-<path id="plane" d="M270 103q10-6 20 0l166 95q10 6 0 12l-166 95q-10 6-20 0l-166-95q-10-6 0-12z"/>
-</defs>
-<rect width="560" height="530" fill="url(#grid)" mask="url(#gridMask)"/>
-<g stroke="#75adb9" stroke-dasharray="3 5" opacity=".6"><path d="M100 204V335M460 204V335M280 100V58M280 310V465M42 234 104 200M460 204 518 172"/></g>
-<g fill="url(#glow)" stroke="#58ddd1" stroke-width="1.2">
-<use href="#plane" y="131" opacity=".4"/>
-<use href="#plane" y="66" opacity=".72"/>
-<use href="#plane"/>
-</g>
-<g stroke="#8ff9ed" stroke-width="1.2" opacity=".5"><ellipse cx="280" cy="204" rx="96" ry="55"/><ellipse cx="280" cy="204" rx="107" ry="62" stroke-dasharray="2 5"/></g>
-<g fill="#58ddd1"><circle cx="100" cy="204" r="4"/><circle cx="460" cy="204" r="4"/><circle cx="280" cy="308" r="4"/><circle cx="280" cy="100" r="4"/></g>
-<path d="M254 183v-21a26 26 0 0 1 52 0v21" stroke="#bcfff8" stroke-width="8" stroke-linecap="round"/>
-<rect x="239" y="177" width="82" height="58" rx="10" fill="#6deadd" stroke="#bcfff8" stroke-width="1.5"/>
-<circle cx="280" cy="201" r="7" fill="#103541"/><path d="M280 202v14" stroke="#103541" stroke-linecap="round" stroke-width="6"/>
-</svg>
+ <aside>
+  <div id="libHead"><div class="line"><b>素材库</b><div class="push"></div><button id="addPic" title="直接导入 STEP、STP 三维模型或 JPG、PNG、WebP 图片" data-ic="Plus">STEP / STP / JPG</button><button id="hideLib" title="收起素材库" data-ic="PanelLeftClose"></button></div>
+  <label class="search"><i data-ic="Search"></i><input id="search" type="search" placeholder="搜索零件或编号" autocomplete="off"></label>
+  <div id="filters"><button data-kind="main" class="on">常用</button><button data-kind="fsm">快反镜</button><button data-kind="sat">卫星</button><button data-kind="pic">图片</button><button data-kind="mine">本机</button></div></div>
+  <div id="items"></div>
+  <div id="caption"><i data-ic="MousePointer2"></i>拖到画布 · 右键改名</div>
+ </aside>
+ <section id="workspace">
+  <div id="tools">
+   <button id="showLib" data-ic="PanelLeftOpen" title="打开素材库"></button>
+   <button data-tool="select" data-ic="MousePointer2" title="选择或框选  V" class="on">选择</button>
+   <button data-tool="hand" data-ic="Hand" title="拖动画布  H">抓手</button>
+   <span class="divider"></span>
+   <button data-tool="rotate" data-ic="Rotate3d" title="拖动零件进行三维转动  R">三维转动</button>
+   <button data-tool="mirror" data-ic="Aperture" title="只调整金色镜片的角度  M">镜片偏转</button>
+   <span class="divider"></span>
+   <button data-tool="link" data-ic="Spline" title="在两个零件间拖出连接线  C">连线</button>
+   <button data-tool="arrow" data-ic="ArrowUpRight" title="绘制独立箭头  A">箭头</button>
+   <button data-tool="line" data-ic="Minus" title="画直线  L">直线</button>
+   <button data-tool="pen" data-ic="Pencil" title="自由绘制  P">画笔</button>
+   <button data-tool="text" data-ic="Type" title="添加文字  T">文字</button>
+  </div>
+  <div id="area">
+   <canvas id="gl"></canvas><canvas id="ui" tabindex="0" aria-label="可自由组合、转动和连线的三维零件画布"></canvas>
+   <div id="props" class="float" hidden></div>
+   <div id="hint"></div>
+   <div id="zoom" class="float"><button id="minus" data-ic="Minus" title="缩小"></button><button id="percent" title="恢复 100%">100%</button><button id="plus" data-ic="Plus" title="放大"></button><span class="divider"></span><button id="fit" data-ic="Scan" title="显示全部  F"></button></div>
+   <button id="exit" class="float" data-ic="Shrink">退出演示</button>
+   <div id="dropFiles" hidden><div><b>松开鼠标，导入到画布</b><span>STEP · STP　/　JPG · PNG · WebP　/　JSON 工程</span></div></div>
+   <div id="busy">正在装入三维零件…</div>
+  </div>
+  <div id="tail"><button id="pages" data-ic="Layers" title="管理画布"></button><div id="tabs"></div><button id="new" data-ic="Plus" title="新增空白画布"></button><div class="push"></div><button id="labels" class="on" data-ic="Tags" title="显示或隐藏零件名称">名称</button><button id="grid" class="on" data-ic="Grid3x3" title="显示或隐藏网格"></button><button id="clear" data-ic="Trash2" title="清空这一页"></button></div>
+ </section>
 </main>
-<footer><span>请妥善保管访问密钥，仅与项目成员共享。</span><span class="mono">AES-256-GCM</span></footer>
-<script>
-(()=>{
-'use strict';
-const M={"v":1,"build":"0d5ef17832a5107ace60","count":4,"bytes":12219959};
-const $=id=>document.getElementById(id);
-const cache='review:'+location.pathname;
-let token=new URLSearchParams(location.hash.slice(1)).get('k');
-if(location.hash) history.replaceState(null,'',location.pathname+location.search);
-try{token ||= sessionStorage.getItem(cache)}catch{}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function getKey(v){
-  v=v.trim();
-  if(v.includes('#'))v=new URLSearchParams(v.slice(v.indexOf('#')+1)).get('k')||'';
-  if(!/^[\w-]{43}$/.test(v))return '';
-  return v;
-}
-const original=$('intro').textContent;
-function busy(b) {
-  $('gate').hidden=b;
-  $('loading').hidden=!b;
-  $('heading').textContent=b?'正在打开项目':'打开演示板';
-  $('intro').textContent=b?'正在浏览器中解密项目文件，请保持页面开启。':original;
-  $('message').textContent='';
-}
-function error(msg){
-  busy(false);
-  $('message').textContent=msg;
-  $('pass').focus();
-}
-const megabytes=n=>(n/1048576).toFixed(1)+' MB';
-async function unlock(input){
-  if($('gate').hidden)return;
-  const raw=getKey(input);
-  if(!raw)return error('请检查密钥是否完整，或粘贴完整的邀请链接。');
-  if(!window.crypto?.subtle||!window.DecompressionStream)return error('请使用新版 Chrome、Edge 或 Safari，通过 HTTPS 打开邀请链接。');
-  busy(true);
-  $('state').textContent='正在验证访问密钥';
-  $('pass').value='';
-  const all=new AbortController();
-  let done=0, next=1;
-  const parts=new Array(M.count);
-  function progress(){
-    const n=Math.floor(97*done/M.bytes);
-    $('percent').textContent=n+'%';
-    $('bar').style.width=n+'%';
-    $('size').textContent=megabytes(done)+' / '+megabytes(M.bytes);
-  }
-  progress();
-  try{
-    const bytes=Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
-    const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
-    async function piece(i){
-      const name='./p-'+M.build+'-'+String(i).padStart(3,'0')+'.bin';
-      let enc;
-      for(let attempt=0;attempt<4;attempt++){
-        if(all.signal.aborted)throw Error('stopped');
-        const ctl=new AbortController();
-        const cancel=()=>ctl.abort();
-        all.signal.addEventListener('abort',cancel,{once:true});
-        const timeout=setTimeout(cancel,45000);
-        try{
-          const r=await fetch(name,{signal:ctl.signal,cache:attempt?'reload':'default',credentials:'omit',referrerPolicy:'no-referrer'});
-          if(!r.ok)throw Error('network');
-          enc=new Uint8Array(await r.arrayBuffer());
-          if(enc.length!==Math.min(3145728,M.bytes-i*3145728)+28)throw Error('incomplete');
-          break;
-        }catch{
-          if(attempt===3||all.signal.aborted)throw Error('network');
-          $('state').textContent='连接中断，正在重试';
-          await sleep(400*2**attempt+Math.random()*250);
-        }finally{clearTimeout(timeout);all.signal.removeEventListener('abort',cancel)}
-      }
-      const aad=new TextEncoder().encode(JSON.stringify([M.v,M.build,M.count,M.bytes,i]));
-      parts[i]=await crypto.subtle.decrypt({name:'AES-GCM',iv:enc.subarray(0,12),additionalData:aad},key,enc.subarray(12));
-      if(all.signal.aborted)throw Error('stopped');
-      done+=parts[i].byteLength;
-      $('state').textContent='正在加载演示板';
-      progress();
-    }
-    await piece(0);
-    async function worker(){while(next<M.count)await piece(next++)}
-    await Promise.all(Array.from({length:Math.min(M.count-1,4)},worker));
-    $('state').textContent='正在准备演示画布';
-    const compressed=new Blob(parts);
-    parts.length=0;
-    const text=await new Response(compressed.stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    try{sessionStorage.setItem(cache,raw)}catch{}
-    $('percent').textContent='100%';
-    $('bar').style.width='100%';
-    document.open();
-    document.write(text);
-    document.close();
-  } catch(e){
-    all.abort();
-    if(e.name==='OperationError'){
-      try{sessionStorage.removeItem(cache)}catch{}
-      error(done?'文件校验失败，请刷新后重试。':'访问密钥不匹配，请确认后重试。');
-    }else if(e.message==='network'){
-      $('pass').value=raw;
-      error('暂时无法载入项目，请检查网络后重新进入。');
-    }else error('未能打开项目，请刷新重试或联系项目方。');
-  }
-}
-$('gate').addEventListener('submit',e=>{e.preventDefault();unlock($('pass').value)});
-window.addEventListener('hashchange',()=>{
-  const k=new URLSearchParams(location.hash.slice(1)).get('k');
-  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
-  if(k)unlock(k);
-});
-if(token)unlock(token);
-})();
-</script>
-</body>
-</html>
+<dialog id="modal"><div class="line"><h2 id="title"></h2><div class="push"></div><button id="close" data-ic="X"></button></div><div id="content"></div></dialog>
+<input type="file" id="file" multiple accept=".json,.stp,.step,.jpg,.jpeg,.png,.webp" hidden><input type="file" id="pics" accept=".stp,.step,.jpg,.jpeg,.png,.webp" multiple hidden>
+<div id="toast" hidden role="status"></div>
+<script src="icons.js?v=94b2ff1a1813"></script>
+<script src="parts.js?v=348f4b8d54a3"></script>
+<script src="sat.js?v=7bd874d76889"></script>
+<script src="media.js?v=5f49f0435a1c"></script>
+<script src="engine.js?v=3917afd29264"></script>
+<script src="thumbs.js?v=39641cc830c5"></script>
+<script src="step.js?v=74b29547d883"></script>
+<script src="app.js?v=0ab19e8a0755"></script>
+</body></html>

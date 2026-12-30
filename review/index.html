@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<title>审阅空间 · 访问验证</title>
+<title>原片审阅</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
@@ -20,14 +20,9 @@ header{height:90px;border-bottom:1px solid #abbdd41a}
 main{width:min(100%,1080px);display:grid;grid-template-columns:minmax(340px,410px) 1fr;align-items:center;gap:7vw;margin:22px auto}
 h1{font-size:clamp(34px,3.5vw,47px);letter-spacing:2px;line-height:1.25;font-weight:620;margin:17px 0 14px}
 p{font-size:15px;color:#a2b1c2;line-height:1.75;margin:0 0 38px}
-label{display:block;color:#bac9d7;font-size:14px;margin-bottom:10px}
-input,button{font:inherit;width:100%;height:52px;padding:0 17px;border-radius:9px}
-input{background:#111b27;border:1px solid #334151;color:#ebf6fe;font-size:15px}
-input::placeholder{color:#8394a8}
-input:focus{outline:2px solid #58ddd166;border-color:#58ddd1}
-button{display:flex;align-items:center;gap:10px;justify-content:center;margin:16px 0 0;background:#58ddd1;border:0;color:#0b211e;font-weight:650;cursor:pointer}
-button:hover{background:#79ede1}
-#message{font-size:13px;color:#ffbaa6;min-height:44px;padding-top:10px;line-height:1.55}
+[hidden]{display:none!important}
+a{color:#58ddd1;text-decoration:none;font-size:14px}
+a:hover{text-decoration:underline}
 #loading{min-height:172px;padding:18px 0}
 .line{height:5px;background:#233441;border-radius:4px;overflow:hidden;margin:14px 0}
 #bar{background:#58ddd1;height:100%;width:0;transition:width .2s}
@@ -41,21 +36,16 @@ footer{min-height:72px;border-top:1px solid #abbdd41a}
 <body>
 <header>
 <div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="#58ddd1" stroke-width="2" stroke-linejoin="round"><path d="M16 3 30 11 16 19 2 11Z" fill="#58ddd128"/><path d="M2 16 16 24 30 16M2 21 16 29 30 21"/></svg>审阅空间</div>
-<div class="right"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#58ddd1" stroke-width="1.5"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3M10 12v3"/></svg>加密访问</div>
+<div class="right"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#58ddd1" stroke-width="1.5"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3M10 12v3"/></svg>原片专用</div>
 </header>
 <main>
 <section>
-<div class="mono">PRIVATE REVIEW</div>
-<h1 id="heading">打开审阅项目</h1>
-<p id="intro">请使用项目方提供的访问密钥或完整邀请链接。</p>
-<form id="gate" autocomplete="off">
-<label for="pass">访问密钥</label>
-<input id="pass" type="password" autocomplete="off" spellcheck="false" required placeholder="粘贴密钥或链接" aria-describedby="message">
-<button type="submit">进入审阅<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12H21M14 5L21 12L14 19"/></svg></button>
-<div id="message" role="alert"></div>
-</form>
+<div class="mono">VIDEO REVIEW</div>
+<h1 id="heading">原片审阅</h1>
+<p id="intro">原片仅向受邀人员开放。请从项目方发送的原片专用链接进入。</p>
+<a id="home" href="../">打开公开演示板 →</a>
 <div id="loading" hidden aria-live="polite">
-<div class="summary"><span id="state">正在验证访问密钥</span><span id="percent">0%</span></div>
+<div class="summary"><span id="state">正在准备原片</span><span id="percent">0%</span></div>
 <div class="line"><div id="bar"></div></div>
 <div class="minor" id="size"></div>
 </div>
@@ -82,7 +72,7 @@ footer{min-height:72px;border-top:1px solid #abbdd41a}
 <circle cx="280" cy="201" r="7" fill="#103541"/><path d="M280 202v14" stroke="#103541" stroke-linecap="round" stroke-width="6"/>
 </svg>
 </main>
-<footer><span>请妥善保管访问密钥，仅与项目成员共享。</span><span class="mono">AES-256-GCM</span></footer>
+<footer><span>请仅在项目组内分享原片。</span><span class="mono">AES-256-GCM</span></footer>
 <script>
 (()=>{
 'use strict';
@@ -93,34 +83,25 @@ let token=new URLSearchParams(location.hash.slice(1)).get('k');
 if(location.hash) history.replaceState(null,'',location.pathname+location.search);
 try{token ||= sessionStorage.getItem(cache)}catch{}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function getKey(v){
-  v=v.trim();
-  if(v.includes('#'))v=new URLSearchParams(v.slice(v.indexOf('#')+1)).get('k')||'';
-  if(!/^[\w-]{43}$/.test(v))return '';
-  return v;
-}
-const original=$('intro').textContent;
-function busy(b) {
-  $('gate').hidden=b;
+let running=false;
+function busy(b){
+  running=b;
+  $('home').hidden=b;
   $('loading').hidden=!b;
-  $('heading').textContent=b?'正在打开项目':'打开审阅项目';
-  $('intro').textContent=b?'正在浏览器中解密项目文件，请保持页面开启。':original;
-  $('message').textContent='';
+  $('heading').textContent=b?'正在打开原片':'原片审阅';
+  $('intro').textContent=b?'正在载入审阅文件，请稍候。':'原片仅向受邀人员开放。请从项目方发送的原片专用链接进入。';
 }
 function error(msg){
   busy(false);
-  $('message').textContent=msg;
-  $('pass').focus();
+  $('intro').textContent=msg;
 }
 const megabytes=n=>(n/1048576).toFixed(1)+' MB';
 async function unlock(input){
-  if($('gate').hidden)return;
-  const raw=getKey(input);
-  if(!raw)return error('请检查密钥是否完整，或粘贴完整的邀请链接。');
-  if(!window.crypto?.subtle||!window.DecompressionStream)return error('请使用新版 Chrome、Edge 或 Safari，通过 HTTPS 打开邀请链接。');
+  if(running)return;
+  const raw=(input||'').trim();
+  if(!/^[A-Za-z0-9_-]{43}$/.test(raw))return error('请从项目方发送的完整原片专用链接进入。');
+  if(!window.crypto?.subtle||!window.DecompressionStream)return error('请使用新版 Chrome、Edge 或 Safari 打开原片专用链接。');
   busy(true);
-  $('state').textContent='正在验证访问密钥';
-  $('pass').value='';
   const all=new AbortController();
   let done=0, next=1;
   const parts=new Array(M.count);
@@ -179,14 +160,13 @@ async function unlock(input){
     all.abort();
     if(e.name==='OperationError'){
       try{sessionStorage.removeItem(cache)}catch{}
-      error(done?'文件校验失败，请刷新后重试。':'访问密钥不匹配，请确认后重试。');
+      error(done?'文件校验失败，请刷新后重试。':'原片链接无效，请从项目方获取新的专用链接。');
     }else if(e.message==='network'){
-      $('pass').value=raw;
+      try{sessionStorage.setItem(cache,raw)}catch{}
       error('暂时无法载入项目，请检查网络后重新进入。');
     }else error('未能打开项目，请刷新重试或联系项目方。');
   }
 }
-$('gate').addEventListener('submit',e=>{e.preventDefault();unlock($('pass').value)});
 window.addEventListener('hashchange',()=>{
   const k=new URLSearchParams(location.hash.slice(1)).get('k');
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
